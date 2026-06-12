@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Images</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: hsl(0, 0%, 60%);
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 160px);
+            gap: 20px;
+        }
+
+        .card {
+            width: 160px;
+            height: 160px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            box-shadow: 5px 5px 10px black;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 5px 20px black;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+
+        .card p {
+            font-size: 12px;
+            margin: 8px 0 0;
+            text-align: center;
+            padding: 0 5px;
+            word-break: break-word;
+        }
+
+        .upload {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 70px;
+            font-weight: bold;
+            color: #007BFF;
+        }
+
+
+        .upload label {
+            cursor: pointer;
+        }
+
+        .delete {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            line-height: 20px;
+            font-size: 14px;
+            text-decoration: none;
+            display: none;
+        }
+
+        .card:hover .delete {
+            display: block;
+        }
+
+        .name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 12px;
+            padding: 6px 4px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+
+    </style>
+</head>
+<body>
+
+<h2>Manage Your Images</h2>
+
+<div class="grid">
+
+    <!-- Upload card -->
+    <form method="POST" enctype="multipart/form-data" class="card upload">
+        {% csrf_token %}
+        <label for="file">+</label>
+        <input id="file" type="file" name="image" hidden onchange="this.form.submit()">
+    </form>
+
+    <!-- Existing images -->
+{% for img in images %}
+<div class="card modal-item" data-src="{{ img.2 }}">
+    <img src="/media/{{ img.2 }}" alt="scan">
+    <div class="name">{{ img.1 }}</div>
+    
+    {% if not request.GET.modal %}
+    <a href="/delete/{{ img.0 }}" class="delete">×</a>
+    {% endif %}
+</div>
+{% endfor %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body {
+            background-color: hsl(0, 0%, 60%);
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        h2 {
+            font-size: 2em;
+        }
+        .menu {
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            margin: 20px;
+        }
+        .menu a {
+            margin-top: 20px;
+        }
+        button {
+            padding: 20px 50px;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 5px 5px 5px black;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        button:hover {
+            transform: scale(1.08);
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <h2>Welcome {{ request.session.user_name }} </h2>
+
+    <div class="menu">
+        <a href="/similarity"><button>Image Similarity Detection</button></a>
+        <a href="/similarityfolder">
+            <button class="tool-button">
+            Image Similarities From Folder
+            </button>
+        </a>
+        <a href="/history"><button>History</button></a>
+        <a href="/manage"><button>Manage Images</button></a>
+        <a href="/logout"><button>Logout</button></a>
+    </div>
+</body>
+</html>

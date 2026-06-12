@@ -1,0 +1,50 @@
+<style>
+    .modal-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 120px);
+        gap: 15px;
+    }
+
+    .modal-card {
+        width: 120px;
+        height: 120px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        overflow: hidden;
+        cursor: pointer;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-card img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .modal-card:hover {
+        outline: 3px solid #007BFF;
+    }
+
+    .modal-name {
+        font-size: 10px;
+        text-align: center;
+        margin-top: 5px;
+        word-break: break-word;
+    }
+</style>
+
+<div class="modal-grid">
+{% for img in images %}
+    <div class="modal-item" data-src="{{ img.0 }}">
+        <div class="modal-card">
+            <img src="/media/{{ img.0 }}" alt="scan preview">
+        </div>
+        <div class="modal-name">{{ img.0|cut:"user_images/" }}</div>
+    </div>
+{% empty %}
+    <p>No images available. <a href="/manage" target="_blank">Upload some here</a>.</p>
+{% endfor %}
+</div>

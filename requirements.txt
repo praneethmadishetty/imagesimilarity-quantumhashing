@@ -1,0 +1,9 @@
+Django>=5.2,<6.0
+gunicorn
+PyMySQL
+Pillow
+numpy
+torch --index-url https://download.pytorch.org/whl/cpu
+torchvision --index-url https://download.pytorch.org/whl/cpu
+qiskit
+qiskit-aer

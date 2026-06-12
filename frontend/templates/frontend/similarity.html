@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Similarity Detection</title>
+    <style>
+        body { font-family: Arial; text-align: center; background:hsl(0, 0%, 60%); }
+
+        .container { margin-top: 40px; }
+
+        .boxes {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+        }
+
+        .box-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .box {
+            width: 200px;
+            height: 200px;
+            border: 3px dashed #999;
+            border-radius: 10px;
+            font-size: 80px;
+            color: #777;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: white;
+            overflow: hidden;
+            box-shadow: 5px 5px 5px black;
+        }
+
+        .box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .img-name {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        button {
+            margin-top: 30px;
+            padding: 12px 30px;
+            font-size: 18px;
+            background: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        button.enabled {
+            cursor: pointer;
+            opacity: 1;
+        }
+
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        #modalContent {
+            background: white;
+            width: 80%;
+            height: 80%;
+            margin: 5% auto;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        #pipeline p {
+            animation: slide 1s;
+        }
+
+        @keyframes slide {
+            from { transform: translateY(50px); opacity:0; }
+            to { transform: translateY(0); opacity:1; }
+        }
+
+        .blur {
+    filter: blur(5px);
+    pointer-events: none;
+}
+
+#processingModal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.modal-box {
+    background: #1b1b3a;
+    color: white;
+    padding: 40px;
+    border-radius: 12px;
+    width: 400px;
+    text-align: left;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    margin: 12px 0;
+    opacity: 0.4;
+    transition: opacity 0.5s ease;
+}
+
+.step.active {
+    opacity: 1;
+}
+
+.step.done {
+    opacity: 1;
+    color: #4cffb2;
+}
+
+.step span {
+    font-size: 22px;
+    margin-right: 10px;
+}
+
+    </style>
+</head>
+<body>
+<input type="hidden" id="csrf_token" value="{{ csrf_token }}">
+<h1>Image Similarity Detection</h1>
+
+<div class="container">
+    <div class="boxes">
+
+        <div class="box-wrapper">
+            <div class="box" id="box1" onclick="openModal(1)">+</div>
+            <div class="img-name" id="name1"></div>
+        </div>
+
+        <div class="box-wrapper">
+            <div class="box" id="box2" onclick="openModal(2)">+</div>
+            <div class="img-name" id="name2"></div>
+        </div>
+
+    </div>
+
+    <button id="detectBtn">Detect Similarity</button>
+
+    <div id="pipeline"></div>
+</div>
+
+<div id="modal">
+    <div id="modalContent">
+        <h3>Select an Image</h3>
+        <div id="imageList"></div>
+        <br>
+        <button onclick="window.location.href='/manage'">Add Images</button>
+        <button onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+let selectedBox = null;
+let selectedImages = {1: null, 2: null};
+
+function openModal(boxNum) {
+    selectedBox = boxNum;
+    fetch('/manage?modal=1')
+        .then(res => res.text())
+        .then(html => {
+            const list = document.getElementById('imageList');
+            list.innerHTML = html;
+
+            list.querySelectorAll('.modal-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    selectImage(item.dataset.src);
+                });
+            });
+
+            document.getElementById('modal').style.display = 'block';
+        });
+}
+
+function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+}
+
+function selectImage(src) {
+
+    const box = document.getElementById('box' + selectedBox);
+    const name = document.getElementById('name' + selectedBox);
+
+    const filename = src.split('/').pop();
+
+    // correct path for browser
+    const fullPath = "/media/" + src;
+
+    box.innerHTML = `<img src="${fullPath}">`;
+    name.innerText = filename;
+
+    // store full path for similarity computation
+    selectedImages[selectedBox] = fullPath;
+
+    closeModal();
+    checkReady();
+}
+
+function checkReady() {
+    const btn = document.getElementById('detectBtn');
+    if (selectedImages[1] && selectedImages[2]) {
+        btn.classList.add('enabled');
+        btn.disabled = false;
+        btn.onclick = startPipeline;
+    }
+}
+
+function startPipeline() {
+    document.querySelector('.container').classList.add('blur');
+    document.getElementById('processingModal').style.display = 'flex';
+
+    const steps = ['s1','s2','s3','s4','s5','s6'];
+    let i = 0;
+
+    function nextStep() {
+        if (i > 0) {
+            const prev = document.getElementById(steps[i-1]);
+            prev.classList.remove('active');
+            prev.classList.add('done');
+            prev.querySelector('span').innerText = '✔';
+        }
+
+        if (i < steps.length) {
+            const el = document.getElementById(steps[i]);
+            el.classList.add('active');
+            i++;
+            setTimeout(nextStep, 1500);
+        } else {
+            computeSimilarity();
+        }
+    }
+
+    nextStep();
+}
+
+
+function computeSimilarity() {
+    const csrf = document.getElementById('csrf_token').value;
+
+fetch('/compute', {
+    method: 'POST',
+    headers: {
+        'Content-Type':'application/x-www-form-urlencoded',
+        'X-CSRFToken': csrf
+    },
+    body: `img1=${encodeURIComponent(selectedImages[1])}&img2=${encodeURIComponent(selectedImages[2])}`
+})
+
+    .then(res => res.json())
+    .then(data => showResult(data.score, data.label));
+}
+
+function showResult(score, label) {
+    document.getElementById('processingModal').style.display = 'none';
+    document.querySelector('.container').classList.remove('blur');
+
+    document.body.innerHTML = `
+        <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;background:hsl(0, 0%, 50%);">
+            <h1>Similarity Score</h1>
+            <h2 style="font-size:60px;color:black;">${score}</h2>
+            <h3 style="font-size:28px;color:black;">${label}</h3>
+            <br>
+            <button style="padding:15px 30px;font-size:18px;cursor:pointer;background:#007BFF" onclick="location.href='/similarity'">Test Another</button>
+        </div>
+    `;
+}
+
+
+</script>
+<div id="processingModal">
+    <div class="modal-box">
+        <div class="step" id="s1"><span>⏳</span>Preprocessing images...</div>
+        <div class="step" id="s2"><span>⏳</span>Extracting classical features...</div>
+        <div class="step" id="s3"><span>⏳</span>Quantum state encoding...</div>
+        <div class="step" id="s4"><span>⏳</span>Quantum hashing circuit...</div>
+        <div class="step" id="s5"><span>⏳</span>Similarity measurement (swap test)...</div>
+        <div class="step" id="s6"><span>⏳</span>Finalizing similarity score...</div>
+    </div>
+</div>
+
+</body>
+</html>

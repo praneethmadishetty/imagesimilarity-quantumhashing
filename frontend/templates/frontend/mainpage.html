@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Image Similarity</title>
+
+    <style>
+        body {
+            background-color: hsl(0, 0%, 60%);
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            display: flex;
+            justify-content: flex-end;
+            padding: 20px 40px;
+        }
+
+        nav a {
+            margin-left: 15px;
+            padding: 15px 40px;
+            background: white;
+            color: black;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1em;
+            border-radius: 5px;
+            box-shadow: 5px 5px black;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        nav a:hover {
+            transform: scale(1.08);
+            box-shadow: 0px 5px rgba(0,0,0,0.2);
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0px 40px 40px 40px;
+            margin-top: 10px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        section {
+            margin-bottom: 40px;
+        }
+
+        footer {
+            background: rgba(0,0,0,0.1);
+            padding: 15px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/login">Login</a>
+    <a href="/signup">Signup</a>
+</nav>
+
+<div class="content">
+    <h1>Quantum Image Similarity Detection</h1>
+
+    <section id="about">
+        <h2>About</h2>
+        <p>
+            Quantum Image Similarity is an advanced system that compares images based on their visual meaning rather than raw pixels or identity. Instead of simply matching colors or detecting faces, it understands structure, patterns, and semantics to determine how visually similar two images are — even under different lighting, compression, or background conditions.
+        </p>
+        <h2>What Problem Does This Solve?</h2>
+        <p>Traditional image comparison methods:</p>
+        <ul>
+            <li>Fail when images are resized, compressed, or slightly edited</li>
+            <li>Depend heavily on exact pixel values</li>
+            <li>Do not generalize well to unseen data</li>
+        </ul>
+        <p>Traditional image comparison methods:</p>
+        <ul>
+            <li>Learning high-level visual features automatically</li>
+            <li>Encoding them into quantum states for compact, expressive comparison</li>
+            <li>Measuring similarity using quantum interference instead of distance metrics</li>
+        </ul>
+        <h2>How the System Works</h2>
+        <p>Image Preprocessing - Images are resized, normalized, and converted into tensors for consistency.</p>
+        <p>Classical Feature Extraction - A deep neural network (ResNet backbone) extracts meaningful visual features such as edges, shapes, textures, and object structure.</p>
+        <p>Quantum State Encoding - These features are mapped into a quantum circuit using angle encoding, transforming classical data into quantum states.</p>
+        <p>Quantum Hashing Circuit - A parameterized quantum circuit entangles the states to generate expressive "quantum fingerprints" of each image.</p>
+        <p>Quantum Similarity Measurement - A quantum swap test measures how close the two quantum states are — producing a similarity score based on quantum overlap.</p>
+        <p>Interpretation - The system converts the quantum measurement into a similarity percentage and a human-readable label such as Highly Similar, Moderately Similar, or Dissimilar.</p>
+        <h2>Ethical & Practical Considerations</h2>
+        <ul>
+            <li>This system does not perform identity recognition or personal profiling.</li>
+            <li>It does not store biometric information beyond user-provided images.</li>
+            <li>It is intended for research, security, and content analysis purposes only.</li>
+            <li>Results should be interpreted as similarity, not proof of identity.</li>
+        </ul>
+    </section>
+</div>
+
+<footer id="contact">
+    Contact: <a href="mailto:madishettypraneeth@gmail.com">madishettypraneeth@gmail.com</a>
+</footer>
+
+</body>
+</html>

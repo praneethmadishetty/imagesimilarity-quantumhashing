@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>History</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: hsl(0, 0%, 60%);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .history-row {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 5px 5px 10px black;
+        }
+
+        .history-row img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 6px;
+            margin-right: 20px;
+        }
+
+        .history-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .score {
+            font-size: 22px;
+            font-weight: bold;
+            color: #007BFF;
+        }
+
+        .label {
+            font-size: 16px;
+            color: #444;
+        }
+
+        .time {
+            font-size: 13px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Similarity History</h1>
+
+{% for h in history %}
+<div class="history-row">
+    <img src="{{ h.0 }}">
+    <img src="{{ h.1 }}">
+    <div class="history-info">
+        <div class="score">Score: {{ h.2 }}</div>
+        <div class="label">
+            {% if h.2 > 0.9 %} Highly Similar
+            {% elif h.2 > 0.7 %} Moderately Similar
+            {% elif h.2 > 0.5 %} Weakly Similar
+            {% else %} Dissimilar
+            {% endif %}
+        </div>
+        <div class="time">{{ h.3 }}</div>
+    </div>
+</div>
+{% empty %}
+<p>No history available.</p>
+{% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+
+<title>Similarity Results</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#9e9e9e;
+text-align:center;
+}
+
+h1{
+margin-top:30px;
+}
+
+.query{
+margin-top:20px;
+}
+
+.query img{
+width:200px;
+border-radius:10px;
+box-shadow:5px 5px 5px black;
+}
+
+.results{
+margin-top:40px;
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:30px;
+}
+
+.card{
+background:white;
+padding:10px;
+border-radius:10px;
+box-shadow:5px 5px 5px black;
+}
+
+.card img{
+width:180px;
+height:180px;
+object-fit:cover;
+border-radius:8px;
+}
+
+.score{
+margin-top:8px;
+font-size:18px;
+font-weight:bold;
+color:#333;
+}
+
+button{
+margin-top:30px;
+padding:12px 30px;
+font-size:18px;
+background:#007BFF;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Similarity Results</h1>
+
+<div class="query">
+<h3>Query Image</h3>
+<img id="queryImage">
+</div>
+
+<div class="results" id="results"></div>
+
+<button onclick="location.href='/similarityfolder'">
+Test Another
+</button>
+
+<script>
+
+fetch("/get_similarity_results")
+.then(res=>res.json())
+.then(data=>{
+
+document.getElementById("queryImage").src = data.query
+
+const container = document.getElementById("results")
+
+data.results.forEach(item=>{
+
+const card=document.createElement("div")
+card.className="card"
+
+card.innerHTML = `
+<img src="${item.image}">
+<div class="score">Score: ${item.score}</div>
+`
+
+container.appendChild(card)
+
+})
+
+})
+
+</script>
+
+</body>
+</html>

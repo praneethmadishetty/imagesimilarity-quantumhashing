@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Folder Image Similarity</title>
+
+<style>
+
+body{
+background:#9e9e9e;
+font-family:Arial;
+text-align:center;
+}
+
+h1{
+margin-top:40px;
+font-size:40px;
+}
+
+.container{
+margin-top:50px;
+}
+
+.upload-area{
+display:flex;
+justify-content:center;
+gap:120px;
+margin-top:60px;
+}
+
+.upload-box{
+width:300px;
+height:220px;
+background:#e0e0e0;
+border:4px dashed white;
+border-radius:15px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-size:70px;
+cursor:pointer;
+box-shadow:0px 10px 20px rgba(0,0,0,0.5);
+}
+
+.upload-box img{
+width:100%;
+height:100%;
+object-fit:cover;
+border-radius:15px;
+}
+
+.upload-text{
+font-size:20px;
+}
+
+button{
+margin-top:60px;
+padding:18px 45px;
+font-size:20px;
+border:none;
+border-radius:10px;
+background:#4f86c6;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#3a6ca8;
+}
+
+/* modal */
+
+#modal{
+display:none;
+position:fixed;
+top:0; left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+}
+
+#modalContent{
+background:white;
+width:80%;
+height:80%;
+margin:5% auto;
+padding:20px;
+overflow:auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Image Similarity Detection</h1>
+
+<div class="container">
+
+<div class="upload-area">
+
+<div class="upload-box" id="queryBox" onclick="openModal(1)">
++
+<div class="upload-text">Query Image</div>
+</div>
+
+<div class="upload-box" id="folderBox" onclick="openFolderUpload()">
++
+<div class="upload-text">Folder Images</div>
+</div>
+
+</div>
+
+<button id="detectBtn" onclick="detectSimilarity()">Detect Similarity</button>
+
+</div>
+
+<div id="modal">
+<div id="modalContent">
+
+<h3>Select an Image</h3>
+
+<div id="imageList"></div>
+
+<br>
+
+<button onclick="window.location.href='/manage'">Add Images</button> <button onclick="closeModal()">Close</button>
+
+</div>
+</div>
+
+<script>
+
+let queryImage=""
+let folderName=""
+
+/* ---------- QUERY IMAGE MODAL ---------- */
+
+function openModal(){
+
+fetch('/manage?modal=1')
+.then(res=>res.text())
+.then(html=>{
+
+const list=document.getElementById('imageList')
+
+list.innerHTML=html
+
+list.querySelectorAll('.modal-item').forEach(item => {
+
+item.addEventListener('click', () => {
+
+const src=item.dataset.src   // example: user_images/dog.png
+setQueryImage(src)
+
+})
+
+})
+
+document.getElementById('modal').style.display='block'
+
+})
+
+}
+
+function closeModal(){
+document.getElementById('modal').style.display='none'
+}
+
+/* Update this specific function in similarityfolder.html */
+
+function setQueryImage(src){
+    // If src is "user_images/krishna.jpg"
+    queryImage = src; 
+
+    const box = document.getElementById("queryBox");
+
+    // FIX: Ensure the src starts with /media/ so the browser knows where to look
+    // We also handle cases where src might already have /media/ to avoid double-prefixing
+    let displayPath = src.startsWith('/media/') ? src : `/media/${src}`;
+    
+    box.innerHTML = `<img src="${displayPath}">`;
+
+    closeModal();
+}
+
+/* ---------- FOLDER UPLOAD ---------- */
+
+function openFolderUpload(){
+window.open('/newmanage','folder','width=700,height=600')
+}
+
+/* called from newmanage.html */
+
+function setFolder(name,preview){
+
+folderName=name
+
+const box=document.getElementById("folderBox")
+
+// preview already contains /media/folders/...
+box.innerHTML=`<img src="${preview}">`
+
+}
+
+/* ---------- DETECT ---------- */
+
+function detectSimilarity(){
+
+if(queryImage=="" || folderName==""){
+alert("Please select query image and folder")
+return
+}
+
+fetch("/detect_similarity_folder",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+query:queryImage,   // user_images/dog.png
+folder:folderName
+})
+})
+.then(res=>res.json())
+.then(data=>{
+window.location="/newresult"
+})
+
+}
+
+</script>
+
+</body>
+</html>
